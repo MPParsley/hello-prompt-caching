@@ -1,0 +1,11 @@
+{
+  "name": "hello-prompt-caching",
+  "private": true,
+  "description": "Hello World prompt caching with an LLM running in the browser (wllama / llama.cpp)",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@wllama/wllama": "3.13.0"
+  }
+}

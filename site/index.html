@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello Prompt Caching</title>
+<meta name="description" content="Prompt caching hello world: a small LLM runs in your browser and reuses the KV cache of a shared system prompt.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Hello, prompt caching 👋</h1>
+  <p class="sub">A small LLM runs <strong>entirely in your browser</strong> (llama.cpp compiled to WebAssembly via
+    <a href="https://github.com/ngxson/wllama">wllama</a>). No server, no API key.</p>
+
+  <section class="card">
+    <h2>1. Load a model</h2>
+    <div class="row">
+      <select id="model">
+        <option value="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/main/smollm2-360m-instruct-q8_0.gguf">SmolLM2 360M Instruct · Q8_0 · ~390 MB</option>
+        <option value="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct-GGUF/resolve/main/smollm2-135m-instruct-q8_0.gguf">SmolLM2 135M Instruct · Q8_0 · ~145 MB</option>
+      </select>
+      <button id="load">Load model</button>
+    </div>
+    <progress id="progress" max="100" value="0" hidden></progress>
+    <p id="status" class="muted">The model is downloaded once and then kept in your browser's cache.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Run the experiment</h2>
+    <p class="muted">Every question is sent with the same long system prompt (the &ldquo;Hello Corp Greeting
+      Handbook&rdquo;, <span id="sys-chars"></span> characters). First with prompt caching on, then the same questions
+      with caching off as a baseline.</p>
+    <div class="row">
+      <button id="run" disabled>Run experiment</button>
+      <button id="reset" class="secondary" disabled>Clear table</button>
+    </div>
+    <details>
+      <summary>Show the system prompt</summary>
+      <pre id="system-prompt"></pre>
+    </details>
+  </section>
+
+  <div class="stats" id="stats" hidden>
+    <div class="stat"><span>Avg prefill, cache off</span><b id="avg-off">–</b></div>
+    <div class="stat"><span>Avg prefill, cache hit</span><b id="avg-hit">–</b></div>
+    <div class="stat"><span>Speed-up</span><b id="speedup">–</b></div>
+  </div>
+
+  <div class="table-wrap" id="table-wrap" hidden>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Status</th><th>Question &amp; answer</th>
+          <th class="num">Prompt tokens</th><th class="num">Reused from cache</th>
+          <th class="num">Prefill time</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <section class="card" id="ask-card" hidden>
+    <h2>3. Ask your own question</h2>
+    <form id="ask" class="row">
+      <input id="question" type="text" placeholder="e.g. How do I greet a cat on Friday?" required>
+      <button type="submit">Ask (cache on)</button>
+    </form>
+  </section>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <p>An LLM first <em>prefills</em> the prompt: it computes keys and values (the <strong>KV cache</strong>) for every
+      prompt token, then generates the answer. When the next request starts with exactly the same tokens, the
+      runtime keeps the KV cache for that shared prefix and only processes the new tokens, here the question.</p>
+    <p>That is the same idea as prompt caching in hosted APIs: put the large, stable content first (system prompt,
+      documents, tool definitions) and the changing part last. Change one character at the start and the whole
+      cache is invalid.</p>
+    <p class="muted">Built and deployed by GitHub Actions to GitHub Pages. Source on
+      <a href="https://github.com/MPParsley/hello-prompt-caching">GitHub</a>.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
