@@ -181,10 +181,13 @@ $('run').addEventListener('click', async () => {
 
 $('reset').addEventListener('click', () => { results.length = 0; render(); });
 
-$('ask').addEventListener('submit', async (e) => {
-  e.preventDefault();
+// "Ask (cache on)" is the submit button, so the Enter key also asks with the cache on.
+$('ask').addEventListener('submit', (e) => { e.preventDefault(); askOwn(true); });
+$('ask-off').addEventListener('click', () => askOwn(false));
+
+async function askOwn(cachePrompt) {
   if (busy || !wllama.isModelLoaded()) return;
-  const cachePrompt = e.submitter?.value !== 'off'; // Enter key submits with the first button: cache on
+  if (!$('ask').reportValidity()) return;
   setBusy(true);
   try {
     await runAndShow($('question').value, cachePrompt);
@@ -195,7 +198,7 @@ $('ask').addEventListener('submit', async (e) => {
   } finally {
     setBusy(false);
   }
-});
+}
 
 // Expose for automated smoke tests.
 window.__hello = { wllama, results, SYSTEM_PROMPT };
