@@ -1,35 +1,44 @@
 # hello-prompt-caching
 
-A "Hello World" for [Claude prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching),
-built with GitHub Actions and published on GitHub Pages.
+A "Hello World" for **prompt caching**, with an LLM that runs entirely in your browser.
+No server, no API key: the page loads a small model (SmolLM2, GGUF) from Hugging Face and runs it with
+[wllama](https://github.com/ngxson/wllama), llama.cpp compiled to WebAssembly.
 
-`cacher.py` asks Claude (`claude-opus-5-5`) four questions that all share one large, frozen system
-prompt carrying a `cache_control` breakpoint:
+## What it shows
 
-- request 1 **writes** the system prompt to the cache (`cache_creation_input_tokens`)
-- requests 2–4 **read** it from the cache (`cache_read_input_tokens`) at a fraction of the price
+Every question is sent with the same long system prompt (the "Hello Corp Greeting Handbook").
 
-The usage and cost of every call are rendered into `site/index.html`, which the workflow deploys to Pages.
+1. **Cache on:** the first request prefills the whole prompt and keeps its KV cache (*cache write*).
+   The next requests share the system prompt prefix, so only the new question tokens are processed (*cache hit*).
+2. **Cache off** (`cache_prompt: false`): the same questions, with a full prefill every time, as a baseline.
 
-## Setup
+The page shows per request how many prompt tokens were reused from the cache and the prefill time,
+plus the average speed-up. You can also ask your own questions.
 
-1. **Secret:** Settings → Secrets and variables → Actions → New repository secret
-   `ANTHROPIC_API_KEY`. (Without it the page shows a placeholder.)
-2. **Pages:** Settings → Pages → Build and deployment → Source: **GitHub Actions**.
-3. Push to `main` or run the **Prompt cacher** workflow manually (Actions tab).
-   It also runs every Monday.
+This is the same principle as prompt caching in hosted APIs: put large, stable content first and the
+changing part last; any change in the prefix invalidates the cache after it.
+
+## Deploy (GitHub Actions + Pages)
+
+1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+2. Push to `main` (or run the **Deploy to GitHub Pages** workflow by hand).
+
+The workflow runs `npm ci && npm run build`, which copies `site/` and the wllama runtime from npm into
+`dist/`, and publishes `dist/` to Pages.
 
 ## Run locally
 
 ```bash
-pip install -r requirements.txt
-export ANTHROPIC_API_KEY=sk-ant-...
-python cacher.py   # writes site/index.html and site/data.json
+npm ci
+npm run build
+python3 -m http.server -d dist 8000   # open http://localhost:8000
 ```
 
-## Notes
+Try another model with `?model=<url-to-a-.gguf>`, e.g. any small instruct model on Hugging Face.
 
-- The cached prefix must stay byte-identical: no timestamps or random content in the system prompt.
-- The minimum cacheable prefix on Claude Opus 5.5 is 512 tokens; the handbook prompt is ~2K tokens.
-- Requests use server-side refusal fallbacks (`fallbacks: "default"`), so a safety-classifier
-  decline is retried on a fallback model instead of failing.
+## Files
+
+- `site/index.html`, `site/style.css`: the page
+- `site/app.js`: system prompt, model loading, the experiment and the results table
+- `scripts/build.mjs`: assembles `dist/`
+- `.github/workflows/pages.yml`: build and deploy

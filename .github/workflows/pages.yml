@@ -1,11 +1,9 @@
-name: Prompt cacher
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  schedule:
-    - cron: "17 6 * * 1" # every Monday, keeps the page fresh
 
 permissions:
   contents: read
@@ -22,23 +20,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-          cache: pip
+          node-version: 22
+          cache: npm
 
-      - run: pip install -r requirements.txt
+      - run: npm ci
 
-      - name: Run the prompt cacher
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python cacher.py
+      # Copies site/ plus the wllama runtime (JS + WebAssembly) from npm into dist/
+      - run: npm run build
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: dist
 
   deploy:
     needs: build
