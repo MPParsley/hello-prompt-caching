@@ -184,9 +184,10 @@ $('reset').addEventListener('click', () => { results.length = 0; render(); });
 $('ask').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (busy || !wllama.isModelLoaded()) return;
+  const cachePrompt = e.submitter?.value !== 'off'; // Enter key submits with the first button: cache on
   setBusy(true);
   try {
-    await runAndShow($('question').value, true);
+    await runAndShow($('question').value, cachePrompt);
     setStatus('Done.');
   } catch (err) {
     console.error(err);
