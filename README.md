@@ -29,6 +29,12 @@ changing part last; any change in the prefix invalidates the cache after it.
 - Gu et al., [*Auditing Prompt Caching in Language Model APIs*](https://arxiv.org/abs/2502.07776), 2025.
   Cache hits are measurably faster, which leaks information when a cache is shared between users.
 
+## In code
+
+The **In code** tab (`#code`) shows [`examples/openai_prompt_caching.py`](examples/openai_prompt_caching.py):
+two OpenAI API calls that share a ~2,000-token system prompt. OpenAI caches prompts of 1,024+ tokens
+automatically; the second call reports `cached_tokens` > 0.
+
 ## Deploy (GitHub Actions + Pages)
 
 1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
@@ -51,5 +57,6 @@ Try another model with `?model=<url-to-a-.gguf>`, e.g. any small instruct model 
 
 - `site/index.html`, `site/style.css`: the page
 - `site/app.js`: system prompt, model loading, the experiment and the results table
-- `scripts/build.mjs`: assembles `dist/`
+- `examples/openai_prompt_caching.py`: the code example shown in the second tab
+- `scripts/build.mjs`: assembles `dist/` (with cache-busting hashes for `app.js` and `style.css`)
 - `.github/workflows/pages.yml`: build and deploy
