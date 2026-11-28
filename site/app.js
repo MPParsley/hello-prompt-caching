@@ -200,5 +200,38 @@ async function askOwn(cachePrompt) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Tabs (#code in the URL opens the code tab) and the code example
+// ---------------------------------------------------------------------------
+const TABS = ['browser', 'code'];
+function showTab(name) {
+  for (const t of TABS) {
+    $(`tab-${t}`).hidden = t !== name;
+    $(`tab-btn-${t}`).setAttribute('aria-selected', String(t === name));
+  }
+}
+for (const t of TABS) {
+  $(`tab-btn-${t}`).addEventListener('click', () => {
+    showTab(t);
+    history.replaceState(null, '', t === 'browser' ? location.pathname + location.search : '#code');
+  });
+}
+showTab(location.hash === '#code' ? 'code' : 'browser');
+
+fetch('examples/openai_prompt_caching.py')
+  .then((r) => (r.ok ? r.text() : Promise.reject(new Error(r.statusText))))
+  .then((code) => { $('code-openai').textContent = code; })
+  .catch(() => { $('code-openai').textContent = 'Could not load the example. Use the Download link.'; });
+
+$('copy-code').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('code-openai').textContent);
+    $('copy-code').textContent = 'Copied';
+  } catch {
+    $('copy-code').textContent = 'Copy failed';
+  }
+  setTimeout(() => { $('copy-code').textContent = 'Copy'; }, 1500);
+});
+
 // Expose for automated smoke tests.
 window.__hello = { wllama, results, SYSTEM_PROMPT };

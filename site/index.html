@@ -10,7 +10,15 @@
 <body>
 <main>
   <h1>Hello, prompt caching 👋</h1>
-  <p class="sub">A small LLM runs <strong>entirely in your browser</strong> (llama.cpp compiled to WebAssembly via
+  <p class="sub">Reuse the work for a long, unchanging prompt prefix: try it in your browser, or see it in code.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-btn-browser" aria-controls="tab-browser" aria-selected="true">In the browser</button>
+    <button role="tab" id="tab-btn-code" aria-controls="tab-code" aria-selected="false">In code</button>
+  </div>
+
+  <div role="tabpanel" id="tab-browser" aria-labelledby="tab-btn-browser">
+  <p class="muted">A small LLM runs <strong>entirely in your browser</strong> (llama.cpp compiled to WebAssembly via
     <a href="https://github.com/ngxson/wllama">wllama</a>). No server, no API key.</p>
 
   <section class="card">
@@ -69,6 +77,49 @@
     </form>
     <p class="muted">Ask the same question both ways and compare the prefill times.</p>
   </section>
+  </div>
+
+  <div role="tabpanel" id="tab-code" aria-labelledby="tab-btn-code" hidden>
+    <section class="card">
+      <h2>Prompt caching with the OpenAI API</h2>
+      <p>OpenAI caches prompts <strong>automatically</strong> once they are at least 1,024 tokens long: no extra
+        parameter needed. The script sends two questions that share a long, fixed system prompt (~2,000 tokens) and
+        prints how many input tokens were served from the cache.</p>
+      <div class="code-head">
+        <code>examples/openai_prompt_caching.py</code>
+        <span>
+          <button type="button" class="secondary small" id="copy-code">Copy</button>
+          <a class="small" href="examples/openai_prompt_caching.py" download>Download</a>
+        </span>
+      </div>
+      <pre class="code"><code id="code-openai">Loading…</code></pre>
+      <p class="muted">Run it with <code>pip install openai</code>, <code>export OPENAI_API_KEY=…</code> and
+        <code>python openai_prompt_caching.py</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>What to expect</h2>
+      <ul>
+        <li><strong>Call 1</strong> fills the cache: <code>Gecached: 0</code>.</li>
+        <li><strong>Call 2</strong> starts with the same system prompt, so most of it comes from the cache:
+          <code>Gecached</code> &gt; 0. OpenAI counts cached tokens in steps of 128, so it's a bit less than the total.</li>
+      </ul>
+      <h2>Good to know</h2>
+      <ul>
+        <li><strong>Order matters.</strong> The cache matches the beginning of the prompt. Fixed content first,
+          the changing question last. One changed character at the start and nothing is reused.</li>
+        <li><strong>Best effort.</strong> A hit is likely, not guaranteed: a request can land on a server without
+          your cache. <code>prompt_cache_key</code> routes requests with the same prefix to the same cache.</li>
+        <li><strong>Run it twice quickly</strong> and call 1 is already a hit: the cache from the previous run is
+          still there (usually 5–10 minutes after its last use).</li>
+        <li><strong>Same principle as the browser tab,</strong> where <code>cached_tokens</code> comes from
+          llama.cpp. Some APIs, such as Anthropic's, ask you to mark the cacheable part yourself with
+          <code>cache_control</code>.</li>
+      </ul>
+      <p class="muted">See OpenAI's <a href="https://platform.openai.com/docs/guides/prompt-caching">prompt caching
+        guide</a>.</p>
+    </section>
+  </div>
 
   <section class="card how">
     <h2>How it works</h2>
