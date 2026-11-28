@@ -79,6 +79,24 @@
     <p class="muted">Built and deployed by GitHub Actions to GitHub Pages. Source on
       <a href="https://github.com/MPParsley/hello-prompt-caching">GitHub</a>.</p>
   </section>
+
+  <section class="card refs">
+    <h2>Further reading</h2>
+    <ul>
+      <li>Gim et al., <a href="https://arxiv.org/abs/2311.04934"><em>Prompt Cache: Modular Attention Reuse for
+        Low-Latency Inference</em></a>, MLSys 2024. The paper that named the technique: precompute and reuse the
+        attention states (KV cache) of recurring prompt segments.</li>
+      <li>Kwon et al., <a href="https://arxiv.org/abs/2309.06180"><em>Efficient Memory Management for Large Language
+        Model Serving with PagedAttention</em></a> (vLLM), SOSP 2023. Block-wise KV cache management, the basis of
+        vLLM's automatic prefix caching.</li>
+      <li>Zheng et al., <a href="https://arxiv.org/abs/2312.07104"><em>SGLang: Efficient Execution of Structured
+        Language Model Programs</em></a> (RadixAttention), 2023. Keeps KV caches in a radix tree and automatically
+        reuses the longest shared prefix, like the hosted APIs do.</li>
+      <li>Gu et al., <a href="https://arxiv.org/abs/2502.07776"><em>Auditing Prompt Caching in Language Model
+        APIs</em></a>, 2025. Cache hits are measurably faster, exactly what this page shows. With a cache shared
+        between users, that timing difference leaks information about other people's prompts.</li>
+    </ul>
+  </section>
 </main>
 <script type="module" src="app.js"></script>
 </body>

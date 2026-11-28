@@ -45,3 +45,5 @@ th { color: var(--muted); font-weight: 600; font-size: .8rem; white-space: nowra
 .hit { color: var(--hit); background: var(--hit-bg); }
 .write { color: var(--write); background: var(--write-bg); }
 .off { color: var(--off); background: var(--off-bg); }
+.refs ul { margin: 0; padding-left: 20px; }
+.refs li { margin-bottom: 8px; }
