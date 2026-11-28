@@ -18,6 +18,17 @@ plus the average speed-up. You can also ask your own questions.
 This is the same principle as prompt caching in hosted APIs: put large, stable content first and the
 changing part last; any change in the prefix invalidates the cache after it.
 
+## Further reading
+
+- Gim et al., [*Prompt Cache: Modular Attention Reuse for Low-Latency Inference*](https://arxiv.org/abs/2311.04934),
+  MLSys 2024. The paper that named the technique.
+- Kwon et al., [*Efficient Memory Management for Large Language Model Serving with PagedAttention*](https://arxiv.org/abs/2309.06180)
+  (vLLM), SOSP 2023. Basis of vLLM's automatic prefix caching.
+- Zheng et al., [*SGLang: Efficient Execution of Structured Language Model Programs*](https://arxiv.org/abs/2312.07104)
+  (RadixAttention), 2023. Automatic reuse of the longest shared prefix.
+- Gu et al., [*Auditing Prompt Caching in Language Model APIs*](https://arxiv.org/abs/2502.07776), 2025.
+  Cache hits are measurably faster, which leaks information when a cache is shared between users.
+
 ## Deploy (GitHub Actions + Pages)
 
 1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
